@@ -1,18 +1,25 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "pearl",
-  "displayName": "Pearl",
+  "name": "pearl-travel",
+  "displayName": "Pearl Travel",
   "version": "0.15.0",
-  "description": "Eligible Pearl Reserve and Elite members can discover places, explore their taste and activity, check table availability, and confirm visit or saved-place changes. Creating trips and changing their stops requires Pearl Reserve or above, including Pearl Elite. Features depend on connection permissions.",
+  "description": "Find restaurants and hotels, review your Pearl activity and plan trips. Eligible members can preview and confirm itinerary edits, sharing and companion invitations where available. Requires Pearl Reserve or Elite.",
   "author": {
-    "name": "Pearl LLC",
+    "name": "Pearl Travel (Pearl LLC)",
     "email": "hello@joinpearl.co",
     "url": "https://joinpearl.co"
   },
   "homepage": "https://joinpearl.co",
   "repository": "https://github.com/Pearl-Passport/pearl-agent-plugin",
   "license": "MIT",
-  "keywords": ["pearl", "travel", "venues", "trips", "friends", "concierge"],
+  "keywords": [
+    "pearl",
+    "travel",
+    "venues",
+    "trips",
+    "friends",
+    "concierge"
+  ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json"
 }
