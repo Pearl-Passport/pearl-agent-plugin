@@ -6,7 +6,7 @@ import { deleteCredential, readCredential, withCredentialLock, writeCredential }
 import { DEFAULT_SCOPES, login, refresh, revoke } from './oauth.mjs';
 import { connectionDiagnostic, discoveryDiagnostic } from './diagnostics.mjs';
 
-export const VERSION = '1.1.0-beta.1';
+export const VERSION = '1.1.0-beta.2';
 export const DEFAULT_SERVER = 'https://agent.joinpearl.co';
 
 export const EXIT_CODES = Object.freeze({
@@ -28,6 +28,9 @@ const COMMAND_FLAGS = new Map([
   ['doctor', new Set(['authenticated'])],
   ['call', new Set(['input', 'input-file'])],
   ['import', new Set(['input', 'input-file', 'confirm'])],
+  ['itinerary', new Set(['input', 'input-file', 'confirm', 'all', 'max-pages'])],
+  ['trip-flights', new Set(['input', 'input-file', 'confirm'])],
+  ['trip-reservation', new Set(['input', 'input-file', 'confirm'])],
   ['search', new Set(['input', 'input-file'])],
   ['recommend', new Set(['input', 'input-file'])],
   ['new-openings', new Set(['input', 'input-file'])],
@@ -71,6 +74,10 @@ Usage:
   pearl call <tool> [--input JSON | --input-file PATH]
   pearl import <flight|flight-seat|reservation|visit-items> prepare --input-file PATH
   pearl import <flight|flight-seat|reservation|visit-items> commit --input-file PATH --confirm
+  pearl itinerary read <collection-id> [--all --max-pages 20]
+  pearl itinerary <prepare|commit> --input-file PATH [--confirm]
+  pearl trip-flights <prepare|commit> --input-file PATH [--confirm]
+  pearl trip-reservation <prepare|commit> --input-file PATH [--confirm]
   pearl search <query> [--input JSON]
   pearl recommend [--input JSON]
   pearl new-openings [--input JSON]
@@ -98,7 +105,9 @@ Global options:
 
 Credentials are stored in macOS Keychain or Linux Secret Service. The CLI
 discovers the live tool inventory. Generic call stays read-only. Imports are
-limited to the four reviewed workflows above and cannot book or purchase.`;
+limited to the four reviewed workflows above. Itinerary actions need separate
+rollout and consent; all commits require a reviewed preview and --confirm.
+No command books, purchases, or changes a provider reservation.`;
 }
 
 export function parseArgs(argv) {
@@ -439,10 +448,62 @@ export async function executeStructuredImport({ server, session, kind, stage, ar
   });
 }
 
+// Narrow reviewed families only. A CLI update cannot enable a server workflow;
+// both stages, their scope contract, and the current grant must agree at runtime.
+const ITINERARY_FAMILIES = Object.freeze({
+  itinerary: { family: 'trips_manage', scopes: ['trips:write'], destructive: [true, true] },
+  'trip-flights': { family: 'trip_flights_link', scopes: ['trips:write', 'flights:read'], destructive: [true, true] },
+  'trip-reservation': { family: 'reservations_link', scopes: ['reservations:write'], destructive: [false, true] },
+});
+
+export async function executeItineraryAction({ server, session, kind, stage, arguments: args, confirmed = false, fetchImpl = fetch, timeoutMs = 20_000 }) {
+  const contract = Object.hasOwn(ITINERARY_FAMILIES, kind) ? ITINERARY_FAMILIES[kind] : null;
+  if (!contract || !['prepare', 'commit'].includes(stage)) {
+    throw new CliError('invalid_itinerary_action', 'Choose itinerary, trip-flights or trip-reservation and prepare or commit.', EXIT_CODES.usage);
+  }
+  if (stage === 'commit' && confirmed !== true) {
+    throw new CliError('confirmation_required', 'Review the prepare result, then use --confirm to commit its exact handle.', EXIT_CODES.usage);
+  }
+  if (stage === 'prepare' && confirmed) throw new CliError('invalid_option', '--confirm is only allowed on commit.', EXIT_CODES.usage);
+  assertObject(args, 'Itinerary input');
+  if (stage === 'commit' && (Object.keys(args).some(key => !['action_handle', 'idempotency_key'].includes(key)) ||
+    !/^pah_[A-Za-z0-9_-]{40,80}$/.test(args.action_handle))) {
+    throw new CliError('invalid_itinerary_action', 'Commit input must contain only the preview action_handle and a new idempotency_key.', EXIT_CODES.usage);
+  }
+  if (typeof args.idempotency_key !== 'string' || args.idempotency_key.length < 8 || args.idempotency_key.length > 128) {
+    throw new CliError('invalid_itinerary_action', 'Provide an idempotency_key of 8–128 characters; reuse it only when retrying the same step.', EXIT_CODES.usage);
+  }
+  const granted = new Set(String(session.scope ?? '').split(/\s+/));
+  if (contract.scopes.some(scope => !granted.has(scope))) {
+    throw new CliError('insufficient_scope', `Reconnect with ${contract.scopes.join(' and ')} after this itinerary workflow is enabled for Pearl CLI.`, EXIT_CODES.insufficientScope);
+  }
+  const deadline = Date.now() + timeoutMs;
+  const catalog = await runtimeCapabilities({ server, session, fetchImpl, timeoutMs });
+  const pair = ['prepare', 'commit'].map(step => catalog.capabilities.filter(item => item?.name === `${contract.family}_${step}`));
+  if (pair.some((matches, index) => matches.length !== 1 || (() => {
+    const item = matches[0];
+    return item.annotations?.readOnlyHint !== false || item.annotations?.openWorldHint !== false ||
+      item.annotations?.destructiveHint !== contract.destructive[index] || item.annotations?.idempotentHint !== true ||
+      !Array.isArray(item.securitySchemes) || item.securitySchemes.length !== 1 ||
+      item.securitySchemes[0]?.type !== 'oauth2' || !Array.isArray(item.securitySchemes[0]?.scopes) ||
+      item.securitySchemes[0].scopes.length !== contract.scopes.length ||
+      new Set(item.securitySchemes[0].scopes).size !== contract.scopes.length ||
+      contract.scopes.some(scope => !item.securitySchemes[0].scopes.includes(scope));
+  })())) {
+    throw new CliError('capability_unavailable', 'Pearl has not enabled the complete reviewed itinerary workflow for this connection.', EXIT_CODES.server);
+  }
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) throw new CliError('request_timeout', 'Pearl discovery exceeded the request deadline.', EXIT_CODES.network);
+  return requestJson(`${server}/api/v1/execute`, {
+    method: 'POST', session, fetchImpl, timeoutMs: remaining,
+    body: { capability: `${contract.family}_${stage}`, arguments: { ...args, ...(stage === 'commit' ? { confirmed: true } : {}) } },
+  });
+}
+
 // Keep pagination in the client; the server remains authoritative for filters,
 // ownership and coverage. Never turn a bounded or interrupted scan into "all".
 export async function collectReadPages(request, execute, { maxPages = 20, timeoutMs = 20_000, now = Date.now } = {}) {
-  const field = { visits_list: 'visits', saves_list: 'saved', trips_list: 'collections', reservations_list: 'reservations' }[request.capability];
+  const field = { visits_list: 'visits', saves_list: 'saved', trips_list: 'collections', reservations_list: 'reservations', trip_itinerary_get: 'entries' }[request.capability];
   if (!field || !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 100) {
     throw new CliError('invalid_option', '--all supports history lists with --max-pages from 1 to 100.', EXIT_CODES.usage);
   }
@@ -710,6 +771,27 @@ export async function runCli(argv = process.argv.slice(2), dependencies = {}) {
     } else if (command === 'import') {
       requirePositionals(parsed.positionals, 2, 'Usage: pearl import <flight|flight-seat|reservation|visit-items> <prepare|commit> --input-file PATH [--confirm]');
       result = await executeStructuredImport({ server, session: await load(), kind: parsed.positionals[0], stage: parsed.positionals[1],
+        arguments: await optionalInput(parsed.flags, undefined, dependencies.readFileImpl), confirmed: parsed.flags.confirm === true, fetchImpl, timeoutMs });
+    } else if (command === 'itinerary' && parsed.positionals[0] === 'read') {
+      requirePositionals(parsed.positionals, 2, 'Usage: pearl itinerary read <collection-id>');
+      if (parsed.flags.confirm || parsed.flags.input !== undefined || parsed.flags['input-file'] !== undefined) {
+        throw new CliError('invalid_option', 'Itinerary read accepts a collection ID, not confirmation or write input.', EXIT_CODES.usage);
+      }
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsed.positionals[1])) {
+        throw new CliError('invalid_input', 'Use the exact owned collection ID from pearl trips.', EXIT_CODES.usage);
+      }
+      const request = { capability: 'trip_itinerary_get', arguments: { collection_id: parsed.positionals[1] } };
+      const execute = async (pageRequest, remaining = timeoutMs) => executeReadCapability({ server, session: await load(),
+        ...pageRequest, fetchImpl, timeoutMs: remaining });
+      result = parsed.flags.all
+        ? await collectReadPages(request, execute, { timeoutMs, maxPages: parsed.flags['max-pages'] === undefined ? 20 : Number(parsed.flags['max-pages']) })
+        : await execute(request);
+    } else if (Object.hasOwn(ITINERARY_FAMILIES, command)) {
+      if (parsed.flags.all || parsed.flags['max-pages'] !== undefined) {
+        throw new CliError('invalid_option', '--all and --max-pages are only allowed on itinerary read.', EXIT_CODES.usage);
+      }
+      requirePositionals(parsed.positionals, 1, `Usage: pearl ${command} <prepare|commit> --input-file PATH [--confirm]`);
+      result = await executeItineraryAction({ server, session: await load(), kind: command, stage: parsed.positionals[0],
         arguments: await optionalInput(parsed.flags, undefined, dependencies.readFileImpl), confirmed: parsed.flags.confirm === true, fetchImpl, timeoutMs });
     } else {
       let request;

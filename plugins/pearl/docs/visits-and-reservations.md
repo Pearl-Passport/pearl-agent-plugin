@@ -17,11 +17,12 @@ OAuth scopes and the reviewed client must all allow the requested action.
 | Link reservations to venues/trips | Internal gated implementation, not released to public hosts |
 | Book, hold, change or cancel a reservation; pay; arm a watch | Not available through this MCP release |
 
-Reviewed ChatGPT, Codex, Claude and Cursor clients can receive 18 tools: the
-13 common reads, live availability and four visit prepare/commit tools. Existing
-grants need reconnection and consent to `visits:write`. An eligible read-only
-grant may have availability but no visit actions. Standalone CLI, generic and
-unknown clients remain read-only. This is not a marketplace approval claim.
+Reviewed clients have different available actions. Use the authenticated tool
+inventory rather than a fixed tool count. Existing grants need reconnection and
+consent for new permissions. An eligible read-only grant may have availability
+but no visit actions. The standalone CLI defaults to reads; its source candidate
+also supports narrow opt-in record workflows where enabled. Unknown clients do
+not inherit another host's permissions. This is not a marketplace approval claim.
 
 ## Try it
 
@@ -49,7 +50,7 @@ completed in Pearl or with the reservation provider where supported.
 
 Current cards cover the common reads (venues, saved places, visits, place matches, profile, trips and reservations), venue details, table availability, flights where available, and the visit, save and trip preview/receipt tools. Cards are presentation-only: every change still requires the host's explicit confirmation flow. Save/trip previews and receipts use structured text, so every result stays complete without a card.
 
-Reviewed Codex, Claude and Cursor connections can additionally save/remove places, create private trips, and add/move/swap/remove trip stops after fresh save/trip permission. See the [capability reference](../skills/pearl-concierge/references/capabilities.md). ChatGPT's submitted contract remains the 18 tools described above.
+Reviewed Codex, Claude and Cursor connections can additionally save/remove places, create private trips, and add/move/swap/remove trip stops after fresh save/trip permission. See the [capability reference](../skills/pearl-concierge/references/capabilities.md) and [trip guide](trips.md). ChatGPT's submitted contract does not automatically gain these actions.
 
 ## Acceptance checklist
 

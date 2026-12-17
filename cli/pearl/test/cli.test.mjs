@@ -192,7 +192,7 @@ function outputSink() {
 }
 
 test('CLI version and canonical endpoint are stable', () => {
-  assert.equal(VERSION, '1.1.0-beta.1');
+  assert.equal(VERSION, '1.1.0-beta.2');
   assert.equal(DEFAULT_SERVER, 'https://agent.joinpearl.co');
 });
 

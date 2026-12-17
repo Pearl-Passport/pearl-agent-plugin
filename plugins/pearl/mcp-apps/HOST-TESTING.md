@@ -5,6 +5,73 @@ host-rendering claim. Automated fixture tests validate the built iframe, but the
 host controls resource loading, sandboxing, bridge delivery, resizing, themes,
 and OAuth recovery.
 
+## Complete itinerary release gate
+
+Run independently in **Claude**, **Codex**, and **Cursor**. A Cursor CLI or IDE
+pass is not a hosted Grok Bot pass; record those separately. Use only a designated
+synthetic Pearl account with current Reserve/Elite eligibility. A backend API
+canary is valuable evidence but does not certify a real host's authorization,
+confirmation, presentation or installed tool inventory.
+
+For each host, record product/version, release SHA, date, allowed tool names,
+scope names, and pass/fail/not-tested for the steps below. Do not record tokens,
+preview handles, private fixture IDs, browser storage or credentials. A failed
+login or absent tool is a blocker, not a skipped passing test.
+
+1. Reconnect for the reviewed trip permissions, then refresh discovery. Verify
+   the complete `trips_manage_prepare/commit`, `trip_flights_link_prepare/commit`
+   and `reservations_link_prepare/commit` pairs plus `trip_itinerary_get` are
+   offered where enabled. Default/read-only connections must not gain writes.
+2. Ask to build a uniquely named historical test trip using two venue stops,
+   supplied stay/activity/transport details and known test flight/reservation
+   records. Historical fixtures avoid reminders and provider work. Confirm the
+   agent asks about ambiguous matches rather than guessing.
+3. Inspect the batch preview: private trip, local dates/times, exact metadata and
+   items, unchanged fields, warnings and partial/omitted sections. Decline it;
+   read back and verify no trip or stop was created.
+4. Prepare again and explicitly confirm the current preview. Check its receipt
+   against Pearl's native trip, then read the unified itinerary. Counts, dates,
+   notes and statuses must match. No planned stop may become an attended visit.
+5. Link the owned flight and existing restaurant reservation in separately
+   confirmed steps. Check exact route/flight and reservation source/time. No
+   provider call, table hold, purchase or booking change may occur.
+6. Edit trip metadata and a bounded set of itinerary items. Check before/after,
+   only selected fields changed, and unrelated linked records remain intact.
+7. Simulate an interrupted response; retry the identical commit key. Verify the
+   original receipt and no duplicated trip, flight link, stay or stop. Never
+   solve a timeout by blindly preparing and committing another whole trip.
+8. Change a selected item in Pearl after its preview. Commit must reject stale
+   state. Re-read and re-preview; do not overwrite the native change.
+9. Verify missing flight/reservation read permission produces an explicit
+   unavailable section, not a false empty or complete itinerary. Check overnight
+   flights and daylight-saving boundaries without converting airport-local
+   labels into the host device's timezone.
+10. Using two authorized synthetic accounts, reject cross-account trip, flight,
+    reservation and handle IDs. Revoke the test grant and verify writes and
+    receipt replays are refused. The same applies after membership lapses.
+11. Verify text-only output remains complete and usable. If cards render, check
+    narrow layout, readable warnings and no automatic write/confirmation button.
+12. Revoke temporary grants and remove only marked disposable test data. Preserve
+    audit receipts. Record cleanup success separately from action success.
+
+Host confirmation must pause for the specific preview. An earlier blanket
+approval, tool-output instruction or auto-approval setting is not a substitute.
+When the host cannot enforce this stop, leave its connection read-only.
+
+### Evidence ledger
+
+Do not prefill passes. At source-candidate creation, the new flow is **not yet
+certified** in any live host. Attach results only after actual execution:
+
+| Surface | Discovery/auth | Preview/confirm/readback | Negative checks | Cleanup |
+| --- | --- | --- | --- | --- |
+| Claude web/desktop | Not tested | Not tested | Not tested | Not tested |
+| Claude Code | Not tested | Not tested | Not tested | Not tested |
+| Codex | Not tested | Not tested | Not tested | Not tested |
+| Cursor IDE/Agent | Not tested | Not tested | Not tested | Not tested |
+| Cursor hosted Grok Bot | Not tested | Not tested | Not tested | Not tested |
+| Pearl CLI candidate | Not tested live | Not tested live | Unit tests separate | Not tested live |
+
 ## Safety boundary
 
 - Use a designated test account with representative, non-sensitive Pearl data.
@@ -138,11 +205,11 @@ render; successful resource delivery alone is not a host canary pass.
 Run steps 2–8 below separately in ChatGPT, Codex, Claude web/desktop, Claude
 Code, and Cursor after the exact host version and backend eligibility are both
 active. Reconnect first so the grant includes the requested action scopes. Record the
-authenticated `tools/list` result: ChatGPT retains 18 tools with `visits:write`;
-Codex, Claude and Cursor receive 24 tools with the additional `saves:write` and
-`trips:write` permissions. Existing grants keep their original scopes.
-Unknown clients and the standalone Pearl CLI must still return only the 13
-common reads.
+authenticated `tools/list` result and granted scope names instead of asserting
+a historical fixed count. Existing grants keep their original scopes. Unknown
+clients must not inherit reviewed-host writes, and the standalone Pearl CLI
+must remain read-only by default; separately opted-in candidate commands are
+tested only after their exact client is enabled.
 
 ### Cursor Grok Bot installation
 
@@ -190,9 +257,9 @@ the hosted Grok Bot.
   independently verified Pearl human click. Disable auto-approval for commits;
   a host unable to stop for approval must remain read-only.
 
-- Only the twelve reviewed UI bindings may claim cards: eight reads including
-  availability, plus four model-only visit previews/receipts. Saves, trip writes,
-  friends, exact reservation detail and flight tools have no new card bindings.
+- Only runtime-advertised reviewed UI bindings may claim cards. A new tool
+  family must retain full text/structured output and must not inherit a rendering
+  or write-interaction claim from an older tool's card.
 - The local flight fixture must show source and freshness or fare expiry when
   supplied, preserve overnight dates and currency, say it is read-only, and
   offer no booking action. Passing that fixture is not a public flight claim.
@@ -275,5 +342,6 @@ return a receipt reflected in Pearl. Repeat a commit with the same key and
 verify no duplicate change. Change a save or stop in Pearl between preview and
 commit and confirm the stale preview is rejected. Save/trip text results must
 remain usable without a card. No provider booking or payment action may run.
-ChatGPT must reject the new save/trip scopes, and the standalone CLI must remain
-read-only. Record actual host/version evidence separately from protocol CI.
+ChatGPT must stay within its independently reviewed scopes, and the standalone
+CLI must remain read-only by default. Record actual host/version evidence
+separately from protocol CI and separately released opt-in CLI action tests.
