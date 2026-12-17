@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "pearl-travel",
   "displayName": "Pearl Travel",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "Find restaurants and hotels, review your Pearl activity and plan trips. Eligible members can preview and confirm itinerary edits, sharing and companion invitations where available. Requires Pearl Reserve or Elite.",
   "author": {
     "name": "Pearl Travel (Pearl LLC)",
@@ -20,6 +20,5 @@
     "friends",
     "concierge"
   ],
-  "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  "skills": "./skills/"
 }
