@@ -5,7 +5,7 @@
   "version": "0.15.0",
   "description": "Find restaurants and hotels, review your Pearl activity and plan trips. Eligible members can preview and confirm itinerary edits, sharing and companion invitations where available. Requires Pearl Reserve or Elite.",
   "author": {
-    "name": "Pearl LLC",
+    "name": "Pearl Travel (Pearl LLC)",
     "email": "hello@joinpearl.co",
     "url": "https://joinpearl.co"
   },
@@ -21,6 +21,5 @@
     "concierge"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
-  "privacyPolicyUrl": "https://joinpearl.co/privacy"
+  "mcpServers": "./.mcp.json"
 }
