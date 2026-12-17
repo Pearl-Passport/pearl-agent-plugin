@@ -89,8 +89,8 @@ test("the skill covers freshness, hand-off links, venue type, profile honesty an
   assert.match(skill, /`booking_url`/);
   assert.match(skill, /`venues_recommend` defaults to restaurants[^\n]*`type`/);
   assert.match(skill, /partial[^\n]*low-confidence[^\n]*small sample/i);
-  assert.match(skill, /reconnect(?:ing)? Pearl[^\n]*(?:approve|grant)[^\n]*permission/i);
-  assert.match(skill, /Never present reconnecting as a way around/);
+  assert.match(skill, /reconnecting only for a permission offered to that host/i);
+  assert.match(skill, /Reconnecting cannot bypass membership, eligibility or a host's reviewed tool set/);
   assert.match(skill, /ChatGPT[^\n]*(?:open|link)[^\n]*Pearl/);
 });
 
@@ -192,13 +192,25 @@ test("visit and reservation guidance separates reviewed actions from provider bo
     assert(guide.includes(tool), `Missing reviewed visit tool: ${tool}`);
   }
   assert.match(guide, /Runtime `tools\/list` is authoritative/);
-  assert.match(guide, /Existing\s+grants need reconnection and consent to `visits:write`/);
-  assert.match(guide, /generic and\s+unknown clients remain read-only/);
+  assert.match(guide, /Existing grants need reconnection and\s+consent for new permissions/);
+  assert.match(guide, /Unknown clients do\s+not inherit another host's permissions/);
   assert.match(guide, /Book, hold, change or cancel.*Not available/);
   assert.match(guide, /before\/after preview then confirmation/);
   assert.match(guide, /host currently asserts human confirmation/);
   assert.match(guide, /Cards are presentation-only/);
   assert.match(guide, /Save\/trip previews and receipts use structured text/);
+});
+
+test('candidate itinerary documentation allowlists exact contracts, not arbitrary dark tools', () => {
+  for (const family of ['trips_manage', 'trip_flights_link', 'reservations_link']) {
+    for (const stage of ['prepare', 'commit']) {
+      const name = `${family}_${stage}`;
+      assert.deepEqual(validatePublicText('docs/trips.md', `Release candidate only: ${name}. Check runtime discovery.`), []);
+      assert.match(validatePublicText('docs/trips.md', `evil_${name}`).join('; '), /unreleased tool contract/);
+      assert.match(validatePublicText('docs/trips.md', `${name}_commit`).join('; '), /unreleased tool contract/);
+    }
+  }
+  assert.match(validatePublicText('docs/trips.md', ['payments', 'charge', 'commit'].join('_')).join('; '), /unreleased tool contract/);
 });
 
 test("the three host manifests share one logical MCP endpoint", async () => {
@@ -246,7 +258,12 @@ test("Cursor uses collision-resistant plugin and MCP identifiers with a secretle
       "trips:write",
       "places:write",
       "flights:write",
-      "reservations:write"
+      "reservations:write",
+      "collections:write",
+      "profile:write",
+      "friends:write",
+      "flights:read",
+      "collections:read"
     ]
   });
   assert.equal(JSON.stringify(cursor).includes("CLIENT_SECRET"), false);
@@ -330,7 +347,7 @@ test("the CLI stays read-only by default with narrow opt-in imports and protecte
   const keychain = await readFile(path.join(cliRoot, "src", "keychain.mjs"), "utf8");
   const workflow = await readFile(path.join(PUBLIC_REPOSITORY_ROOT, ".github", "workflows", "publish-cli.yml"), "utf8");
   assert.equal(manifest.name, "@joinpearl/cli");
-  assert.equal(manifest.version, "1.1.0-beta.1");
+  assert.equal(manifest.version, "1.1.0-beta.2");
   assert.equal(manifest.private, undefined);
   assert.equal(manifest.publishConfig.provenance, true);
   assert.match(source, /readOnlyHint !== true/);
@@ -439,7 +456,7 @@ test("Cursor Grok Bot setup is marketplace-gated with exact visit actions and no
   assert.match(oauth, /direct grok\.com custom connector is not a supported install path/);
   assert.deepEqual(
     [...new Set([...`${guides}\n${oauth}`.matchAll(/\b([a-z-]+:write)\b/g)].map((match) => match[1]))].sort(),
-    ["flights:write", "places:write", "reservations:write", "saves:write", "trips:write", "visits:write"]
+    ["collections:write", "flights:write", "friends:write", "places:write", "profile:write", "reservations:write", "saves:write", "trips:write", "visits:write"]
   );
   assert.doesNotMatch(`${guides}\n${oauth}`, /reservations_(?:book|booking|cancel|change|modify)_(?:prepare|commit)/);
 });

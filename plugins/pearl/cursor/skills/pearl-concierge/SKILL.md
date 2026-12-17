@@ -16,10 +16,12 @@ Pearl Agent access currently requires an eligible Pearl Reserve or Elite member.
 1. Inspect the Pearl tools in the current session. Match the request only to tools that are present, and read each description and input schema before calling it.
 2. If a workflow is absent, say it is unavailable in this connection. Do not invent a result, substitute a different action, or promise a launch date.
 3. If authentication failed or no Pearl tools are present, direct the member to reconnect Pearl. Never ask for an access token, refresh token, authorization code, password, or client secret.
-4. If the member asks to log a visit, save a place or change a trip and that family's preview tool is missing while Pearl's read tools work, the connection was probably approved before the permission existed. On Codex, Claude or Cursor, suggest reconnecting Pearl to approve the new permission. Never present reconnecting as a way around membership, eligibility or a host's reviewed tool set.
+4. If a write family's preview tool is missing while reads work, the grant may lack permission or the host rollout may not include it. Suggest reconnecting only for a permission offered to that host. Reconnecting cannot bypass membership, eligibility or a host's reviewed tool set.
 5. On ChatGPT, saved-place and trip changes are not part of the current app. When the member asks for one, say so and, when a result carries a Pearl link (`pearl_url`), offer it so they can finish in Pearl.
 
 Read [references/capabilities.md](references/capabilities.md) for per-tool detail, the host matrix, and unavailable workflows. The snapshot never overrides live discovery.
+
+For a whole itinerary or trip edits, read [references/trip-assembly.md](references/trip-assembly.md). Use its richer workflow only when the corresponding tools appear in discovery.
 
 ## Venues
 

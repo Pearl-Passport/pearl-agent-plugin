@@ -145,7 +145,7 @@ const initialize = await request("/mcp", {
     params: {
       protocolVersion: "2025-06-18",
       capabilities: {},
-      clientInfo: { name: "pearl-package-validator", version: "0.13.0" }
+      clientInfo: { name: "pearl-package-validator", version: "0.15.0" }
     }
   })
 });

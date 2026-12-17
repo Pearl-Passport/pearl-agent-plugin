@@ -16,7 +16,8 @@ export const DEFAULT_SCOPES = Object.freeze([
 // Opt-in only. Server/client review and the member's fresh OAuth consent remain
 // authoritative; having a CLI command never enables a permission on the server.
 export const IMPORT_SCOPES = Object.freeze(['flights:write', 'reservations:write', 'visits:write']);
-const SUPPORTED_SCOPES = [...DEFAULT_SCOPES, ...IMPORT_SCOPES];
+export const ITINERARY_SCOPES = Object.freeze(['trips:write', 'flights:read']);
+const SUPPORTED_SCOPES = [...DEFAULT_SCOPES, ...IMPORT_SCOPES, ...ITINERARY_SCOPES];
 
 const OPAQUE_ACCESS_TOKEN = /^pat_[A-Za-z0-9_-]{40,80}$/;
 const OPAQUE_REFRESH_TOKEN = /^prt_[A-Za-z0-9_-]{40,80}$/;

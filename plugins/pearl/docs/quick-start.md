@@ -14,9 +14,11 @@ Pearl Reserve and Elite members can connect. Trip changes require Pearl Reserve 
 
 Features vary by connection and permissions. Ask which actions are available. All changes show a preview and wait for your explicit confirmation.
 
+See [Build a trip with Pearl](trips.md) for itinerary assembly and its release status.
+
 ## Membership and permissions
 
-Save, trip and record-import changes require a supported Codex, Claude or Cursor connection and relevant permissions. They are not included in the current ChatGPT version.
+Save, trip and record-import changes need supported Codex, Claude or Cursor permissions—not the current ChatGPT version.
 
 Membership does not unlock unsupported actions. Reconnect to approve new permissions; existing connections do not gain them automatically.
 

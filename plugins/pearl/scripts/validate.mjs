@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EXPECTED_VERSION = "0.13.0";
+const EXPECTED_VERSION = "0.15.0";
 const EXPECTED_MCP_URL = "https://agent.joinpearl.co/mcp";
 const EXPECTED_REGISTRY_SCHEMA = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json";
 const EXPECTED_REGISTRY_NAME = "io.github.Pearl-Passport/pearl-agent-plugin";
@@ -30,6 +30,8 @@ const PUBLIC_READ_SCOPES = [
 ];
 const REVIEWED_WRITE_SCOPES = ["visits:write", "saves:write", "trips:write"];
 const PLACE_REQUEST_SCOPE = ["places", "write"].join(":");
+const PERSONAL_READ_SCOPES = ["flights:read", "collections:read"];
+const PERSONAL_WRITE_SCOPES = ["collections:write", "profile:write", "friends:write"];
 const IMPORT_WRITE_SCOPES = ["flights:write", "reservations:write"];
 
 export function validAdvertisedScopes(scopes) {
@@ -38,15 +40,16 @@ export function validAdvertisedScopes(scopes) {
   const common = [...PUBLIC_READ_SCOPES, ...REVIEWED_WRITE_SCOPES];
   return actual === JSON.stringify(common.sort())
     || actual === JSON.stringify([...common, PLACE_REQUEST_SCOPE].sort())
-    || actual === JSON.stringify([...common, PLACE_REQUEST_SCOPE, ...IMPORT_WRITE_SCOPES].sort());
+    || actual === JSON.stringify([...common, PLACE_REQUEST_SCOPE, ...IMPORT_WRITE_SCOPES].sort())
+    || actual === JSON.stringify([...CURSOR_SCOPES].sort());
 }
 
 export function matchingAdvertisedScopes(left, right) {
   return validAdvertisedScopes(left) && validAdvertisedScopes(right)
     && JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
 }
-const PUBLIC_WRITE_SCOPES = [...REVIEWED_WRITE_SCOPES, PLACE_REQUEST_SCOPE, ...IMPORT_WRITE_SCOPES];
-const CURSOR_SCOPES = [...PUBLIC_READ_SCOPES, ...PUBLIC_WRITE_SCOPES];
+const PUBLIC_WRITE_SCOPES = [...REVIEWED_WRITE_SCOPES, PLACE_REQUEST_SCOPE, ...IMPORT_WRITE_SCOPES, ...PERSONAL_WRITE_SCOPES];
+const CURSOR_SCOPES = [...PUBLIC_READ_SCOPES, ...PUBLIC_WRITE_SCOPES, ...PERSONAL_READ_SCOPES];
 const VISIT_ACTION_TOOLS = [
   "visits_import_commit",
   "visits_import_prepare",
@@ -61,6 +64,14 @@ const REVIEWED_ACTION_TOOLS = [
   ...["flights_import", "flights_seat_update", "reservations_import", "visits_items_add"]
     .flatMap(family => [`${family}_prepare`, `${family}_commit`])
 ].sort();
+// Public candidate documentation may name these exact contracts. This is not
+// runtime eligibility or a release claim; no arbitrary dark tools are allowed.
+const ITINERARY_CANDIDATE_TOOLS = [
+  'trip_controls_get', 'trip_controls_prepare', 'trip_controls_commit',
+  'trips_manage_prepare', 'trips_manage_commit',
+  'trip_flights_link_prepare', 'trip_flights_link_commit',
+  'reservations_link_prepare', 'reservations_link_commit',
+];
 const PUBLIC_READ_TOOLS = [
   "venues_search",
   "venues_recommend",
@@ -116,6 +127,7 @@ export const EXPECTED_PUBLIC_REPOSITORY_FILES = [
   "cli/pearl/test/cli.test.mjs",
   "cli/pearl/test/doctor.test.mjs",
   "cli/pearl/test/import.test.mjs",
+  "cli/pearl/test/itinerary.test.mjs",
   "plugins/pearl/.claude-plugin/plugin.json",
   "plugins/pearl/.codex-plugin/plugin.json",
   "plugins/pearl/.mcp.json",
@@ -128,12 +140,14 @@ export const EXPECTED_PUBLIC_REPOSITORY_FILES = [
   "plugins/pearl/cursor/skills/pearl-concierge/SKILL.md",
   "plugins/pearl/cursor/skills/pearl-concierge/agents/openai.yaml",
   "plugins/pearl/cursor/skills/pearl-concierge/references/capabilities.md",
+  "plugins/pearl/cursor/skills/pearl-concierge/references/trip-assembly.md",
   "plugins/pearl/docs/oauth.md",
   "plugins/pearl/docs/host-operators.md",
   "plugins/pearl/docs/quick-start.md",
   "plugins/pearl/docs/releasing.md",
   "plugins/pearl/docs/setup.md",
   "plugins/pearl/docs/submission.md",
+  "plugins/pearl/docs/trips.md",
   "plugins/pearl/docs/visits-and-reservations.md",
   "plugins/pearl/mcp-apps/README.md",
   "plugins/pearl/mcp-apps/HOST-TESTING.md",
@@ -175,6 +189,7 @@ export const EXPECTED_PUBLIC_REPOSITORY_FILES = [
   "plugins/pearl/skills/pearl-concierge/SKILL.md",
   "plugins/pearl/skills/pearl-concierge/agents/openai.yaml",
   "plugins/pearl/skills/pearl-concierge/references/capabilities.md",
+  "plugins/pearl/skills/pearl-concierge/references/trip-assembly.md",
   "plugins/pearl/test/package.test.mjs",
   "server.json"
 ].sort();
@@ -324,14 +339,14 @@ export function isPublicTextFile(relative) {
 export function validatePublicText(relative, contents) {
   const errors = [];
   // Distribution contracts are reviewed names, not runtime activation gates.
-  const allowedTools = REVIEWED_ACTION_TOOLS;
-  const allowedScopes = PUBLIC_WRITE_SCOPES;
+  const allowedTools = [...REVIEWED_ACTION_TOOLS, ...ITINERARY_CANDIDATE_TOOLS];
+  const allowedScopes = CURSOR_SCOPES;
   const emails = [...contents.matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)].map((match) => match[0].toLowerCase());
   check(emails.every((email) => email === PUBLIC_CONTACT_EMAIL), `${relative} contains a non-public contact email`, errors);
   for (const [kind, pattern] of SECRET_PATTERNS) check(!pattern.test(contents), `${relative} appears to contain a ${kind}`, errors);
   for (const [kind, pattern] of PRIVATE_METADATA_PATTERNS) {
     const reviewedContents = kind === "unreleased tool contract"
-      ? allowedTools.reduce((text, name) => text.replaceAll(name, ""), contents)
+      ? allowedTools.reduce((text, name) => text.replace(new RegExp(`\\b${name}\\b`, 'g'), ""), contents)
       : kind === "unreleased OAuth scope"
         ? allowedScopes.reduce((text, scope) => text.replaceAll(scope, ""), contents)
         : contents;

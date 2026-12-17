@@ -1,6 +1,6 @@
 {
   "name": "pearl-cursor",
-  "version": "0.13.0",
+  "version": "0.15.0",
   "description": "Eligible Pearl Reserve and Elite members can discover places, explore their taste and activity, check table availability, and confirm visit or saved-place changes. Creating trips and changing their stops requires Pearl Reserve or above, including Pearl Elite. Features depend on connection permissions.",
   "author": {
     "name": "Pearl LLC",
@@ -36,7 +36,12 @@
           "trips:write",
           "places:write",
           "flights:write",
-          "reservations:write"
+          "reservations:write",
+          "collections:write",
+          "profile:write",
+          "friends:write",
+          "flights:read",
+          "collections:read"
         ]
       }
     }

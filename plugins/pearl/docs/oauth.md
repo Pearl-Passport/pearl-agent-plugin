@@ -42,6 +42,12 @@ Selected Codex, Claude, Cursor and standalone CLI registrations may also request
 - `flights:write` — record flight details or update a recorded seat; existing flight eligibility still applies.
 - `reservations:write` — record a restaurant reservation the member already holds, not make a booking.
 
+The personal rollout also requests `collections:write`, `profile:write`,
+`friends:write`, `flights:read` and `collections:read`. Only enrolled
+members on selected registrations receive these permissions after fresh consent.
+Their trip permissions can also cover sharing and companion invitations, and
+visit permissions can include reversible cleanup. Always check the live tools.
+
 These registrations can also append dishes, wines and drinks with existing
 visit-write permission. All four record workflows require a preview and explicit
 confirmation. Availability is determined by the exact connection, not a host name.
@@ -50,7 +56,7 @@ switch identities or clients to bypass a refusal. ChatGPT's submitted permission
 are unchanged. The CLI still requests seven reads by default; its import-capable
 candidate and server activation are separate from public package publication.
 
-These scopes authorize only complete reviewed pairs returned through authenticated `tools/list`. The earlier save/trip/visit set has 30 tools with ten scopes, including six discovery reads (`venue_get`, `reservations_release_window`, `venues_similar`, `venues_nearby`, `events_search`, `tables_browse`). Optional additions vary by exact connection; do not use a fixed tool count as proof of access. ChatGPT remains on its submitted 18-tool/eight-scope contract. Existing grants and tokens are not widened: reconnect and approve new permissions. Unknown clients, retired registrations, MCP Registry-generic clients and direct grok.com connectors remain limited to the seven reads. No scope here authorizes visit deletion, provider booking, payment or photo uploads.
+These scopes authorize only complete reviewed pairs returned through authenticated `tools/list`. The earlier save/trip/visit set has 30 tools with ten scopes, including six discovery reads (`venue_get`, `reservations_release_window`, `venues_similar`, `venues_nearby`, `events_search`, `tables_browse`). Optional additions vary by exact connection; do not use a fixed tool count as proof of access. ChatGPT remains on its submitted 18-tool/eight-scope contract. Existing grants and tokens are not widened: reconnect and approve new permissions. Unknown clients, retired registrations, MCP Registry-generic clients and direct grok.com connectors remain limited to the seven reads. These permissions exclude provider booking, payment and photo uploads.
 
 A request for a scope the client is not reviewed for is narrowed rather than refused: Pearl drops the unreviewed scope and asks the member to approve the rest. It is refused (`invalid_scope`) only when no permitted read scope remains. Access tokens last 60 minutes and are renewed with the refresh token.
 
