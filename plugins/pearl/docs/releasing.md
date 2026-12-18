@@ -1,11 +1,11 @@
 # Versioning and release
 
-The Codex, Claude, and Cursor manifests, marketplace entries, package metadata, MCP Registry `server.json`, and validators use one semantic version. Package `0.15.0` is an unpublished complete-itinerary release candidate. Personal rollout is separate from host certification and public release. ChatGPT keeps its submitted visit/availability contract.
+The Codex, Claude, and Cursor manifests, marketplace entries, package metadata, MCP Registry `server.json`, and validators use one semantic version. Package `0.16.0` is an unpublished complete-itinerary release candidate. Personal rollout is separate from host certification and public release. ChatGPT keeps its submitted visit/availability contract.
 
 | Surface | Version | Release tag | Publication boundary |
 | --- | --- | --- | --- |
-| Codex, Claude, Cursor, and shared skill | `0.15.0` | `v0.15.0` | Separate host installation or review |
-| MCP Registry metadata | `0.15.0` | `v0.15.0` | Protected Registry OIDC job after the reviewed host-package release |
+| Codex, Claude, Cursor, and shared skill | `0.16.0` | `v0.16.0` | Separate host installation or review |
+| MCP Registry metadata | `0.16.0` | `v0.16.0` | Protected Registry OIDC job after the reviewed host-package release |
 | Pearl CLI candidate | `1.1.0-beta.2` | `cli-v1.1.0-beta.2` | Unpublished; protected npm Trusted Publishing job |
 
 The MCP Registry is in preview, so publishing may encounter breaking changes or a data reset. Repository availability and a successful Registry publish are not host approval.
@@ -28,7 +28,7 @@ Use:
 1. Confirm runtime `tools/list` remains authoritative and manifests contain no tool allowlist.
 2. Verify each connection's exact discovered inventory against its granted permissions, not a historical fixed count. Eligible connections can have place requests and four complete record-import pairs. Complete-itinerary pairs and the combined read require their own release checks; do not advertise them as enabled before activation. ChatGPT retains its submitted 18 tools/eight scopes. CLI defaults remain 13 common reads/seven scopes; candidate action commands require explicit additional consent and server activation. Existing grants are unchanged. No provider mutation may be advertised.
 3. Confirm `.mcp.json` contains one server URL and no headers or credentials, and that Cursor's marketplace source remains isolated at `plugins/pearl/cursor` so it cannot auto-discover that URL-only config.
-4. Confirm `server.json` uses the exact `2025-12-11` schema, case-sensitive GitHub namespace `io.github.Pearl-Passport/pearl-agent-plugin`, stable public repository ID `1343507179`, version `0.15.0`, and exactly one `streamable-http` remote with no headers, variables, credentials, or package declaration.
+4. Confirm `server.json` uses the exact `2025-12-11` schema, case-sensitive GitHub namespace `io.github.Pearl-Passport/pearl-agent-plugin`, stable public repository ID `1343507179`, version `0.16.0`, and exactly one `streamable-http` remote with no headers, variables, credentials, or package declaration.
 5. Confirm record-import scopes are granted only to the exact reviewed clients; the general host-family match alone cannot enable imports. ChatGPT retains seven reads plus only `visits:write`. Static clients use their exact public IDs/callbacks; no flow has a client secret. Verify a fresh grant, denied ungranted actions, confirmation and revocation in each target host before claiming host certification.
 6. Confirm Cursor's plugin and MCP IDs are both `pearl-cursor`, while Codex and Claude remain `pearl`, so cross-host discovery cannot shadow Cursor's static client.
 7. Confirm Claude Code CIMD uses its registered loopback hosts with an ephemeral port.

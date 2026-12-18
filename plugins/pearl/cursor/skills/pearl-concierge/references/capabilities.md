@@ -2,6 +2,19 @@
 
 This public documentation snapshot describes the current package. It is not a tool allowlist. The authenticated MCP `tools/list` response is authoritative and may vary by host, member, OAuth grant, or rollout.
 
+## Personal controls
+
+Use the authenticated catalog. For an enrolled member who has approved expanded access, look for these tool families.
+
+- Use flight_records and reservation_records for tracked flights, manual restaurant records, guest invitations and preferences. Removing a tracked record leaves the real booking intact.
+- Use visit_records to edit or remove food and wine entries. Visit photo uploads need the supported private file transport, a preview and explicit confirmation. Never send file bytes or tokens in chat.
+- Use community for public event attendance, event guests, friend removal and map visibility. Show the recipient, audience and saved-place visibility before asking for confirmation.
+- Use member_settings for notification channels, favorite cuisines, Top Five order, existing photos and connection status. Never request account credentials.
+- Use concierge_requests to review requests and send inquiries or answers. Show the exact recipient, content and permission to share with the venue before sending.
+- Check watch status before creating a notify-only alert. A proposal for automatic booking cannot activate booking or spending authority.
+
+For each family read the current record first, prepare one exact change, show every effect and wait for explicit approval. Commit only the returned handle with a new key. Retry an uncertain commit with the same key and verify the receipt.
+
 ## Current public read set
 
 | Tool | Current workflow | Important boundary |
