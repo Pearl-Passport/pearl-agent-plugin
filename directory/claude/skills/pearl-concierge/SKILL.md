@@ -1,6 +1,6 @@
 ---
 name: pearl-concierge
-description: Use Pearl when a member wants to discover venues, check table availability, consult their Pearl profile, friends, saved places or visits, or organize an itinerary in Pearl. Preview each change and wait for explicit confirmation.
+description: Use Pearl when a member wants to discover venues, check table availability, consult their Pearl profile, friends, saved places or visits, organize trips, manage reservation alerts and invitations, edit visit items, share maps or respond to Pearl concierge questions. Preview each change and wait for explicit confirmation.
 ---
 
 # Pearl Concierge
@@ -16,6 +16,14 @@ Search Pearl for the requested place, city and date. Resolve ambiguous matches w
 ## Read and organize a trip
 
 Read [the trip guide](references/trip-assembly.md) for itinerary changes. Start with the member's own trip list, check the dates and resolve duplicate names. Read all relevant pages and disclose any missing coverage. Use exact returned IDs to change a stop or link a flight or stay. Keep local times and distinguish recorded plans from provider reservations.
+
+## Member records and preferences
+
+Use the flight and reservation record tools for tracked flights, manual restaurant records and guest invitations. Removing a tracked plan leaves the real booking intact. For a table alert, confirm the exact venue, date, party and time window. An automatic booking proposal is only a draft. Never activate booking or payment authority.
+
+When editing visit items or photos, identify the visit and the item first. Upload only the file the member selected through the supported private transport. Omit photo transfers when that transport is unavailable. Explain the audience before changing an avatar, trip cover or shared map.
+
+Confirm the exact recipient for event invitations and concierge messages. State whether a reply can be shared with the venue. For calendar preferences, list the affected import categories. Never request credentials or a loyalty account number.
 
 ## Confirm a change
 

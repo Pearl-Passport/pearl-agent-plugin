@@ -2,7 +2,10 @@
   "mcpServers": {
     "pearl": {
       "type": "http",
-      "url": "https://agent.joinpearl.co/mcp"
+      "url": "https://agent.joinpearl.co/mcp",
+      "headers": {
+        "X-Pearl-Permissions": "personal"
+      }
     }
   }
 }
