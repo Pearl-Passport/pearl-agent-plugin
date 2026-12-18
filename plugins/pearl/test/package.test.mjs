@@ -262,8 +262,14 @@ test("Cursor uses collision-resistant plugin and MCP identifiers with a secretle
       "collections:write",
       "profile:write",
       "friends:write",
+      "member_controls:write",
+      "reservation_watches:write",
+      "visit_photos:write",
       "flights:read",
-      "collections:read"
+      "collections:read",
+      "member_controls:read",
+      "reservation_watches:read",
+      "visit_photos:read"
     ]
   });
   assert.equal(JSON.stringify(cursor).includes("CLIENT_SECRET"), false);
@@ -275,7 +281,8 @@ test("the shared MCP connector contains no static credentials or tool allowlist"
     mcpServers: {
       pearl: {
         type: "http",
-        url: "https://agent.joinpearl.co/mcp"
+        url: "https://agent.joinpearl.co/mcp",
+        headers: { "X-Pearl-Permissions": "personal" }
       }
     }
   });
@@ -393,7 +400,7 @@ test("the snapshot adds six save/trip tools while the ChatGPT submission retains
     [...new Set([...snapshot.matchAll(/\b([A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(?:prepare|commit))\b/g)].map((match) => match[1]))].sort(),
     ["saves_change_commit", "saves_change_prepare", "trip_stops_update_commit", "trip_stops_update_prepare", "trips_create_commit", "trips_create_prepare", "visits_import_commit", "visits_import_prepare", "visits_update_commit", "visits_update_prepare", ...["flights_import", "flights_seat_update", "reservations_import", "visits_items_add"].flatMap(family => [`${family}_prepare`, `${family}_commit`])].sort()
   );
-  assert.deepEqual([...new Set([...snapshot.matchAll(/\b([a-z-]+:write)\b/g)].map((match) => match[1]))], ["visits:write", "saves:write", "trips:write", "flights:write", "reservations:write"]);
+  assert.deepEqual([...new Set([...snapshot.matchAll(/\b([a-z_-]+:write)\b/g)].map((match) => match[1]))], ["visits:write", "saves:write", "trips:write", "flights:write", "reservations:write"]);
   assert.doesNotMatch(snapshot, /reservations_(?:book|booking|cancel|change|modify)_(?:prepare|commit)/);
 });
 
@@ -413,7 +420,7 @@ test("hosted Claude documents the fixed public client and reviewed action scope"
     assert.equal(oauth.includes(`\`${scope}\``), true);
   }
   assert.match(claudeOAuthSection, /\bvisits:write\b/);
-  assert.doesNotMatch(["visits:write", "saves:write", "trips:write"].reduce((text, scope) => text.replaceAll(scope, ""), claudeOAuthSection), /\b[a-z-]+:write\b/);
+  assert.doesNotMatch(["visits:write", "saves:write", "trips:write"].reduce((text, scope) => text.replaceAll(scope, ""), claudeOAuthSection), /\b[a-z_-]+:write\b/);
   assert.match(liveValidator, /register\.status === 404/);
 });
 
@@ -455,8 +462,8 @@ test("Cursor Grok Bot setup is marketplace-gated with exact visit actions and no
   assert.match(setup, /grok\.com[\s\S]*different host/);
   assert.match(oauth, /direct grok\.com custom connector is not a supported install path/);
   assert.deepEqual(
-    [...new Set([...`${guides}\n${oauth}`.matchAll(/\b([a-z-]+:write)\b/g)].map((match) => match[1]))].sort(),
-    ["collections:write", "flights:write", "friends:write", "places:write", "profile:write", "reservations:write", "saves:write", "trips:write", "visits:write"]
+    [...new Set([...`${guides}\n${oauth}`.matchAll(/\b([a-z_-]+:write)\b/g)].map((match) => match[1]))].sort(),
+    ["collections:write", "flights:write", "friends:write", "member_controls:write", "places:write", "profile:write", "reservation_watches:write", "reservations:write", "saves:write", "trips:write", "visit_photos:write", "visits:write"]
   );
   assert.doesNotMatch(`${guides}\n${oauth}`, /reservations_(?:book|booking|cancel|change|modify)_(?:prepare|commit)/);
 });

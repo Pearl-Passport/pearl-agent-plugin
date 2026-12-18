@@ -81,15 +81,19 @@ Families:
 
 These record workflows require the complete pair in discovery and the relevant approved permission. They are not included in the current ChatGPT app. Do not import a whole mailbox or calendar when structured facts are sufficient.
 
-No action tool deletes a visit or changes a provider booking.
+Visit cleanup requires a preview and approval. Changes to Pearl records leave provider bookings intact.
 
 ## Friends
 
 `friends_search` needs at least three characters and returns only privacy-filtered fields. `friends_list` separates accepted friends from incoming and outgoing requests. Both are read-only: they never send, accept, decline, cancel or message.
 
+## Personal controls
+
+See [member workflows](references/capabilities.md) for flight and reservation edits, alerts, photos, settings, maps, invitations and concierge requests. Confirm the exact audience, content and effect before committing.
+
 ## Unavailable
 
-Profile edits, friend changes, custom collections, member-added venues, photos, visit deletion, trip sharing or deletion, reservation watchers, and provider booking, changes, cancellation, messaging or payment are unavailable. If a later release exposes a new action in `tools/list`, follow its schema and the confirmed-change steps above; never emulate a Pearl change with local files or another service.
+Provider booking, changes, cancellation and payment require Pearl or the provider. If a tool is absent, explain that limitation. Never simulate a record change.
 
 ## Response style
 

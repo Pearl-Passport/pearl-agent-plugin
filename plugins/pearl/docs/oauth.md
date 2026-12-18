@@ -43,7 +43,11 @@ Selected Codex, Claude, Cursor and standalone CLI registrations may also request
 - `reservations:write` — record a restaurant reservation the member already holds, not make a booking.
 
 The personal rollout also requests `collections:write`, `profile:write`,
-`friends:write`, `flights:read` and `collections:read`. Only enrolled
+`friends:write`, `member_controls:write`, `reservation_watches:write`, `visit_photos:write`,
+`flights:read`, `collections:read`, `member_controls:read`, `reservation_watches:read` and `visit_photos:read`.
+The personal connection hint requests a consent review. It grants no access by itself.
+The member controls cover settings, travel records, shared maps, event guests and concierge inquiries.
+Photo access and notify-only alerts have their own permissions. Only enrolled
 members on selected registrations receive these permissions after fresh consent.
 Their trip permissions can also cover sharing and companion invitations, and
 visit permissions can include reversible cleanup. Always check the live tools.

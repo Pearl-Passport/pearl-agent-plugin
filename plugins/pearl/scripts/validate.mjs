@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EXPECTED_VERSION = "0.15.0";
+const EXPECTED_VERSION = "0.16.0";
 const EXPECTED_MCP_URL = "https://agent.joinpearl.co/mcp";
 const EXPECTED_REGISTRY_SCHEMA = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json";
 const EXPECTED_REGISTRY_NAME = "io.github.Pearl-Passport/pearl-agent-plugin";
@@ -30,8 +30,8 @@ const PUBLIC_READ_SCOPES = [
 ];
 const REVIEWED_WRITE_SCOPES = ["visits:write", "saves:write", "trips:write"];
 const PLACE_REQUEST_SCOPE = ["places", "write"].join(":");
-const PERSONAL_READ_SCOPES = ["flights:read", "collections:read"];
-const PERSONAL_WRITE_SCOPES = ["collections:write", "profile:write", "friends:write"];
+const PERSONAL_READ_SCOPES = ["flights:read", "collections:read", "member_controls:read", "reservation_watches:read", "visit_photos:read"];
+const PERSONAL_WRITE_SCOPES = ["collections:write", "profile:write", "friends:write", "member_controls:write", "reservation_watches:write", "visit_photos:write"];
 const IMPORT_WRITE_SCOPES = ["flights:write", "reservations:write"];
 
 export function validAdvertisedScopes(scopes) {
@@ -243,7 +243,7 @@ const PRIVATE_METADATA_PATTERNS = [
   ].join("|")})\\b`)],
   ["unreleased tool contract", /\b[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(?:prepare|commit)\b/],
   ["unreleased photo contract", /\bvisits?_photos?\b/i],
-  ["unreleased OAuth scope", new RegExp(`\\b(?:${["collections", "read"].join(":")}|[a-z-]+:write)\\b`)],
+  ["unreleased OAuth scope", new RegExp(`\\b(?:${["collections", "read"].join(":")}|[a-z_-]+:write)\\b`)],
   ["private commit provenance", new RegExp(["private", "source", "commit"].join(" "), "i")]
 ];
 
@@ -347,7 +347,7 @@ export function validatePublicText(relative, contents) {
   for (const [kind, pattern] of PRIVATE_METADATA_PATTERNS) {
     const reviewedContents = kind === "unreleased tool contract"
       ? allowedTools.reduce((text, name) => text.replace(new RegExp(`\\b${name}\\b`, 'g'), ""), contents)
-      : kind === "unreleased OAuth scope"
+      : kind === "unreleased OAuth scope" || kind === "unreleased photo contract"
         ? allowedScopes.reduce((text, scope) => text.replaceAll(scope, ""), contents)
         : contents;
     check(!pattern.test(reviewedContents), `${relative} contains a ${kind}`, errors);
@@ -461,7 +461,7 @@ export async function validatePackage() {
 
   check(Object.keys(mcp.mcpServers ?? {}).join(",") === "pearl", "The shared MCP config must define exactly one server", errors);
   check(mcp.mcpServers?.pearl?.type === "http" && mcp.mcpServers?.pearl?.url === EXPECTED_MCP_URL, "The shared MCP config must use Pearl's production HTTP endpoint", errors);
-  check(Object.keys(mcp.mcpServers?.pearl ?? {}).sort().join(",") === "type,url", "The shared MCP config must contain only type and url", errors);
+  check(Object.keys(mcp.mcpServers?.pearl ?? {}).sort().join(",") === "headers,type,url" && JSON.stringify(mcp.mcpServers.pearl.headers) === JSON.stringify({"X-Pearl-Permissions":"personal"}), "Allow only the public permission discovery hint", errors);
   check(Object.keys(cursor.mcpServers ?? {}).join(",") === "pearl-cursor", "Cursor must define exactly one collision-resistant MCP server", errors);
   const cursorServer = cursor.mcpServers?.["pearl-cursor"];
   check(cursorServer?.url === EXPECTED_MCP_URL, "Cursor must use the same production MCP endpoint", errors);
@@ -529,10 +529,10 @@ export async function validatePackage() {
   check(hasExactHttpUrl(oauthGuide, CLAUDE_HOSTED_CALLBACK), "Claude hosted setup must use the exact hosted callback", errors);
   check(/OAuth Client Secret[^\n]*(?:Leave|leave)[^\n]*empty/.test(setupGuide) && /OAuth Client Secret[^\n]*(?:Leave|leave)[^\n]*empty/.test(oauthGuide), "Claude hosted setup must explicitly leave the secret empty", errors);
   const documentedScopes = [...new Set(
-    [...oauthGuide.matchAll(/`([a-z-]+:(?:read|write))`/g)].map((match) => match[1]),
+    [...oauthGuide.matchAll(/`([a-z_-]+:(?:read|write))`/g)].map((match) => match[1]),
   )];
   check(JSON.stringify(documentedScopes) === JSON.stringify(CURSOR_SCOPES), "OAuth docs must list the seven reads plus the reviewed write scopes", errors);
-  const documentedWriteScopes = [...`${setupGuide}\n${oauthGuide}`.matchAll(/\b([a-z-]+:write)\b/g)].map((match) => match[1]);
+  const documentedWriteScopes = [...`${setupGuide}\n${oauthGuide}`.matchAll(/\b([a-z_-]+:write)\b/g)].map((match) => match[1]);
   check(documentedWriteScopes.length > 0 && documentedWriteScopes.every((scope) => PUBLIC_WRITE_SCOPES.includes(scope)), "Public setup may advertise only reviewed action scopes", errors);
   check(oauthGuide.includes("DCR endpoint remains disabled") && liveValidator.includes("register.status === 404"), "Documentation and live validation must keep DCR disabled", errors);
   check([setupGuide, oauthGuide].every((guide) => guide.includes("Anthropic-hosted CIMD") && guide.includes("localhost") && guide.includes("127.0.0.1") && /ephemeral (?:loopback )?port/.test(guide)), "Claude Code must document its CIMD loopback boundary", errors);
@@ -581,7 +581,7 @@ export async function validatePackage() {
   )].sort();
   check(JSON.stringify(documentedActionTools) === JSON.stringify(REVIEWED_ACTION_TOOLS), "Public docs must expose exactly the reviewed action tools", errors);
   const publicWriteScopes = [...new Set(
-    [...`${skill}\n${capabilitySnapshot}\n${setupGuide}\n${oauthGuide}`.matchAll(/\b([a-z-]+:write)\b/g)]
+    [...`${skill}\n${capabilitySnapshot}\n${setupGuide}\n${oauthGuide}`.matchAll(/\b([a-z_-]+:write)\b/g)]
       .map((match) => match[1]),
   )];
   check(JSON.stringify([...publicWriteScopes].sort()) === JSON.stringify([...PUBLIC_WRITE_SCOPES].sort()), "Public docs must expose only the reviewed action scopes", errors);
